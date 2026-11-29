@@ -102,6 +102,12 @@ Aplikasi native mengikuti tata letak yang sama.</sub>
 | | Hentikan audio | Stop semua suara yang sedang jalan |
 | **Navigasi** | Halaman berikutnya / sebelumnya | Satu profil bisa punya banyak halaman |
 
+**Ikon di setiap tombol (baru di v3.0.5):** pilih dari puluhan ikon di editor PC. Ikon tampil di atas, nama tombol kecil di bawahnya.
+Tombol **Multimedia** selalu memakai ikonnya sendiri (tidak bisa diganti), tapi tetap bisa diberi gambar.
+
+**Ukuran dan jarak tombol (baru di v3.0.5):** tekan tombol **Ukuran** di bawah deck HP, lalu geser meteran untuk ukuran tombol dan jarak antar tombol.
+Ukuran 100% (maksimal) membuat grid pas memenuhi layar perangkat, jadi HP dan tablet otomatis punya ukuran dasar berbeda.
+
 **Bikin tampilannya sendiri:** grid bisa diatur (bawaan 5×3), banyak **profil** (Streaming, Gaming, Podcast),
 banyak **halaman** per profil, warna bebas, dan tombol bisa berisi **gambar atau GIF** (GIF maksimal 6 MB)
 dengan efek **CRT** retro kalau mau.

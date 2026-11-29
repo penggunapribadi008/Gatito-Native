@@ -8,7 +8,7 @@ import org.json.JSONObject
 
 enum class Mode { PAIR, CONNECTING, PAIRING, FAIL, DECK }
 
-data class KeyDef(val label: String, val color: String, val action: String, val to: String, val img: String?, val crt: Boolean)
+data class KeyDef(val label: String, val color: String, val action: String, val to: String, val img: String?, val crt: Boolean, val icon: String = "", val mediaKey: String = "")
 data class UsedVk(val vk: String, val label: String, val img: String, val color: String, val prof: String, val page: Int)
 data class Deck(
     val cols: Int,
@@ -63,6 +63,8 @@ fun parseDeck(j: JSONObject): Deck {
                     to = o.optString("to"),
                     img = o.optString("img").ifEmpty { null },
                     crt = o.optString("crt") == "1",
+                    icon = o.optString("icon"),
+                    mediaKey = o.optString("key"),
                 )
             }
         }

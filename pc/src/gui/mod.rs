@@ -1,5 +1,6 @@
 // Editor Gatito (PC) dengan egui: tata letak, warna, dan perilaku mengikuti editor.html versi Electron.
 mod backend;
+mod icons;
 mod modals;
 mod vpad;
 mod widgets;
@@ -127,6 +128,8 @@ pub struct App {
     pub up: Up,
     started: Instant,
     pub dd_filter: String,
+    icon_open: bool,
+    icon_anchor: Rect,
     up_started: bool,
     pub vpad_ui: vpad::VpadState,
 }
@@ -180,6 +183,8 @@ impl App {
             up: Up { btn: "Cek update".into(), new: None, busy: false, disabled: false },
             started: Instant::now(),
             dd_filter: String::new(),
+            icon_open: false,
+            icon_anchor: Rect::NOTHING,
             up_started: false,
             vpad_ui: vpad::VpadState::default(),
         };
@@ -400,7 +405,20 @@ impl App {
                     rounded_mesh(&p, t, rect, r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
                 }
                 let label = sget(k, "label");
-                if !label.is_empty() {
+                // ikon di atas, nama kecil di bawah (seperti keycap di website). Tanpa nama: ikon besar di tengah.
+                let icon = if has_img { None } else { icons::icon_for(k) };
+                if let Some(id) = &icon {
+                    let h = rect.height();
+                    if label.is_empty() {
+                        icons::paint(&p, rect.center(), h * 0.5, id, Color32::WHITE);
+                    } else {
+                        let g = p.layout(label.clone(), bold(if pv { 10.0 } else { 10.5 }), Color32::WHITE, rect.width() - 8.0);
+                        let ih = h * 0.36;
+                        let top = rect.top() + (h - ih - g.size().y - 3.0) / 2.0;
+                        icons::paint(&p, pos2(rect.center().x, top + ih / 2.0), ih, id, Color32::WHITE);
+                        p.galley(pos2(rect.center().x - g.size().x / 2.0, top + ih + 3.0), g, Color32::WHITE);
+                    }
+                } else if !label.is_empty() {
                     if has_img {
                         let fs = if pv { 10.0 } else { 9.0 };
                         let g = p.layout(label, bold(fs), Color32::WHITE, rect.width() - 6.0);
@@ -678,6 +696,23 @@ impl App {
                             changed = true;
                         }
                     });
+                    labeled(ui, "Ikon", |ui| {
+                        let locked = action == "media";
+                        let (rect, resp) = ui.allocate_exact_size(vec2(60.0, 36.0), Sense::click());
+                        ui.painter().rect(rect, 8.0, INPUT_BG, Stroke::new(1.0, if self.icon_open && !locked { SEL } else { BORDER }));
+                        match icons::icon_for(&k) {
+                            Some(id) => icons::paint(ui.painter(), rect.center(), 22.0, &id, if locked { LIGHT } else { Color32::WHITE }),
+                            None => {
+                                ui.painter().text(rect.center(), Align2::CENTER_CENTER, "—", reg(14.0), LIGHT);
+                            }
+                        }
+                        if locked {
+                            resp.on_hover_text("Ikon Multimedia tidak bisa diganti");
+                        } else if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
+                            self.icon_open = !self.icon_open;
+                            self.icon_anchor = rect;
+                        }
+                    });
                     if !sget(&k, "img").is_empty() {
                         ui.add_space(0.0);
                         let mut on = sget(&k, "crt") == "1";
@@ -695,8 +730,73 @@ impl App {
                 self.panel_fields(ui, &mut k, &salt, &action, &mut changed);
             });
         });
+        if action == "media" {
+            self.icon_open = false;
+        }
+        if self.icon_open {
+            self.icon_popup(ui.ctx(), &mut k, &mut changed);
+        }
         if changed {
             self.set_key(&k);
+        }
+    }
+
+    /// Pemilih ikon: terbuka ke atas dari kolom "Ikon", ditutup dengan klik di luar
+    fn icon_popup(&mut self, ctx: &Context, k: &mut KeyObj, changed: &mut bool) {
+        let cur = sget(k, "icon");
+        let mut pick: Option<String> = None;
+        let r = Area::new(Id::new("iconpop"))
+            .order(Order::Foreground)
+            .pivot(Align2::LEFT_BOTTOM)
+            .fixed_pos(self.icon_anchor.left_top() - vec2(0.0, 6.0))
+            .show(ctx, |ui| {
+                Frame::popup(ui.style()).fill(Color32::from_rgb(0x26, 0x28, 0x2d)).show(ui, |ui| {
+                    ui.set_width(336.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        if Btn::sb("Bawaan").show(ui).clicked() {
+                            pick = Some(String::new());
+                        }
+                        if Btn::sb("Tanpa ikon").show(ui).clicked() {
+                            pick = Some("none".into());
+                        }
+                    });
+                    ui.add_space(4.0);
+                    ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                        for (cname, items) in &icons::cat().cats {
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(cname).font(bold(12.0)).color(LIGHT));
+                            ui.horizontal_wrapped(|ui| {
+                                ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
+                                for (id, name) in items {
+                                    let (rect, resp) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::click());
+                                    let on = *id == cur;
+                                    let fill = if on { ACCENT } else if resp.hovered() { B_BG } else { Color32::TRANSPARENT };
+                                    ui.painter().rect_filled(rect, 8.0, fill);
+                                    icons::paint(ui.painter(), rect.center(), 22.0, id, Color32::WHITE);
+                                    if resp.on_hover_text(name).on_hover_cursor(CursorIcon::PointingHand).clicked() {
+                                        pick = Some(id.clone());
+                                    }
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        if let Some(v) = pick {
+            if v.is_empty() {
+                k.remove("icon");
+            } else {
+                k.insert("icon".into(), json!(v));
+            }
+            *changed = true;
+            self.icon_open = false;
+        } else if ctx.input(|i| i.pointer.any_click()) {
+            if let Some(pos) = ctx.input(|i| i.pointer.interact_pos()) {
+                if !r.response.rect.contains(pos) && !self.icon_anchor.contains(pos) {
+                    self.icon_open = false;
+                }
+            }
         }
     }
 

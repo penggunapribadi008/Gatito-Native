@@ -590,7 +590,7 @@ async fn ws_conn(sock: WebSocket, ctx: Arc<Ctx>, local: bool) {
 }
 
 fn clean_key(o: &Value) -> Key {
-    const FIELDS: [&str; 14] = ["label", "color", "action", "keys", "target", "appName", "text", "key", "to", "vk", "mod", "file", "vol", "crt"];
+    const FIELDS: [&str; 15] = ["label", "color", "action", "keys", "target", "appName", "text", "key", "to", "vk", "mod", "file", "vol", "crt", "icon"];
     let mut r = Map::new();
     if let Some(m) = o.as_object() {
         for f in FIELDS {

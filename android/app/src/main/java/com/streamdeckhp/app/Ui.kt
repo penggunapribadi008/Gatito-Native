@@ -25,6 +25,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.PathParser
+import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -180,9 +189,45 @@ private fun DeckView(vm: DeckVM, loader: ImageLoader) {
             TopBar(vm, deck, land)
             ObsBar(vm)
             KeyGrid(vm, deck, land, loader, Modifier.weight(1f).fillMaxWidth())
-            if (!land) Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) { Pager(vm) }
+            Row(Modifier.fillMaxWidth().padding(top = if (land) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SizeButton(vm)
+                Spacer(Modifier.weight(1f))
+                Pager(vm)
+            }
         }
-        if (land) Box(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 4.dp)) { Pager(vm) }
+        if (vm.showSize) SizePanel(vm, Modifier.align(Alignment.BottomStart).padding(bottom = 58.dp))
+    }
+}
+
+/** Tombol "Ukuran": membuka meteran ukuran dan jarak antar tombol */
+@Composable
+private fun SizeButton(vm: DeckVM) {
+    val on = vm.showSize
+    Row(
+        Modifier.height(46.dp).clip(RoundedCornerShape(14.dp)).background(if (on) ACCENT else PILL).clickable { vm.showSize = !vm.showSize }.padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        KeyIcon("sliders", 20.dp)
+        Text("Ukuran", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Meteran: ukuran tombol (40–100%, 100% = pas layar) dan jarak antar tombol */
+@Composable
+private fun SizePanel(vm: DeckVM, modifier: Modifier) {
+    val colors = SliderDefaults.colors(thumbColor = ACCENT, activeTrackColor = ACCENT, inactiveTrackColor = Color(0xFF2B2E38))
+    Column(modifier.widthIn(max = 340.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(SHEET).border(1.dp, Color(0xFF2B2E38), RoundedCornerShape(18.dp)).padding(16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Ukuran tombol", color = TEXT, fontWeight = FontWeight.Bold)
+            Text("${vm.zoom}%", color = MUTED)
+        }
+        Slider(value = vm.zoom.toFloat(), onValueChange = { vm.changeZoom(it.roundToInt()) }, valueRange = 40f..100f, colors = colors)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Jarak antar tombol", color = TEXT, fontWeight = FontWeight.Bold)
+            Text("${vm.gap}", color = MUTED)
+        }
+        Slider(value = vm.gap.toFloat(), onValueChange = { vm.changeGap(it.roundToInt()) }, valueRange = 0f..24f, colors = colors)
+        WideButton("Kembalikan bawaan") { vm.changeZoom(100); vm.changeGap(8) }
     }
 }
 
@@ -288,19 +333,52 @@ private fun KeyGrid(vm: DeckVM, deck: Deck, land: Boolean, loader: ImageLoader, 
         val r = deck.rows
         val a = if (land) r else c
         val b = if (land) c else r
-        val gap = 8.dp
+        val gap = vm.gap.dp
         val fit: Dp = minOf((maxWidth - gap * (b - 1)) / b, (maxHeight - gap * (a - 1)) / a)
-        val ks = maxOf(44.dp, minOf(vm.ks.dp, fit - 4.dp))
+        // 100% (maksimal) = grid pas memenuhi layar perangkat ini, jadi HP dan tablet otomatis berbeda ukurannya.
+        val ks = maxOf(28.dp, fit - 4.dp) * (vm.zoom / 100f)
         val keys = deck.pages.getOrNull(vm.page) ?: emptyMap()
-        Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
-            for (ai in 0 until a) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    for (bi in 0 until b) {
-                        val i = if (land) ai * c + bi else bi * c + ai
-                        KeyView(keys[i], ks, vm.host, loader) { keys[i]?.let { k -> vm.press(i, k) } }
+        val vw = maxWidth
+        val vh = maxHeight
+        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())) {
+            Box(Modifier.defaultMinSize(minWidth = vw, minHeight = vh), contentAlignment = Alignment.Center) {
+                Column(Modifier.padding(2.dp), verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+                    for (ai in 0 until a) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            for (bi in 0 until b) {
+                                val i = if (land) ai * c + bi else bi * c + ai
+                                KeyView(keys[i], ks, vm.host, loader) { keys[i]?.let { k -> vm.press(i, k) } }
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+private val iconPaths = HashMap<String, Path>()
+
+private fun iconPath(id: String): Path? = iconPaths[id] ?: IconData.paths[id]?.let { d ->
+    try { PathParser().parsePathString(d).toPath().also { iconPaths[id] = it } } catch (e: Exception) { null }
+}
+
+/** Ikon tombol: Multimedia selalu ikon sendiri (tidak bisa diganti). Kosong = bawaan aksi, "none" = tanpa ikon */
+private fun iconFor(k: KeyDef): String? {
+    if (k.action == "media") return IconData.defaults["media:${k.mediaKey}"]
+    if (k.icon == "none") return null
+    if (k.icon.isNotEmpty() && IconData.paths.containsKey(k.icon)) return k.icon
+    if (k.action == "nav") return IconData.defaults["nav:${k.to}"]
+    return IconData.defaults[k.action]
+}
+
+@Composable
+private fun KeyIcon(id: String, size: Dp) {
+    val path = iconPath(id) ?: return
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val s = this.size.width / 24f
+        withTransform({ scale(s, s, Offset.Zero) }) {
+            drawPath(path, Color.White, style = Stroke(width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
@@ -316,6 +394,7 @@ private fun KeyView(k: KeyDef?, ks: Dp, host: String, loader: ImageLoader, onTap
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.93f else 1f, label = "press")
     val crt = k.img != null && k.crt
+    val icon = if (k.img == null) iconFor(k) else null
     val lblShadow = Shadow(Color(0x73000000), Offset(0f, 1.5f), 2f)
     Box(
         Modifier
@@ -361,12 +440,24 @@ private fun KeyView(k: KeyDef?, ks: Dp, host: String, loader: ImageLoader, onTap
                     fontSize = maxOf(9f, ks.value * 0.13f).sp,
                     modifier = Modifier.fillMaxWidth().background(Color(0x8C000000)).padding(3.dp),
                 )
+            } else if (icon != null) {
+                // ikon di atas, nama kecil di bawah (seperti keycap di website)
+                Column(Modifier.fillMaxSize().padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    KeyIcon(icon, ks * 0.36f)
+                    Spacer(Modifier.height(ks * 0.05f))
+                    Text(
+                        k.label, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 1.1.em,
+                        fontSize = maxOf(8f, ks.value * 0.135f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = lblShadow),
+                    )
+                }
             } else {
                 Text(
                     k.label, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 1.15.em,
                     fontSize = maxOf(10f, ks.value * 0.17f).sp, modifier = Modifier.padding(4.dp), style = TextStyle(shadow = lblShadow),
                 )
             }
+        } else if (k.img == null && icon != null) {
+            KeyIcon(icon, ks * 0.5f)
         }
     }
 }
@@ -420,7 +511,8 @@ private fun SettingsSheet(vm: DeckVM) {
         SheetTitle("Pengaturan", "Gatito: Stream Tool v${vm.version}")
         CardBox {
             Text("Ukuran tombol", color = TEXT, fontWeight = FontWeight.Bold)
-            Slider(value = vm.ks.toFloat(), onValueChange = { vm.changeKs(it.toInt()) }, valueRange = 56f..130f, modifier = Modifier.padding(top = 4.dp))
+            Text("Atur ukuran dan jarak lewat tombol Ukuran di bawah deck. Sekarang ${vm.zoom}%, jarak ${vm.gap}.", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            WideButton("Kembalikan bawaan") { vm.changeZoom(100); vm.changeGap(8) }
         }
         CardBox {
             Text("Layar HP", color = TEXT, fontWeight = FontWeight.Bold)

@@ -36,7 +36,9 @@ class DeckVM(app: Application) : AndroidViewModel(app) {
     var showVkeys by mutableStateOf(false)
     var dlg by mutableStateOf<Dlg?>(null)
     var keepOn by mutableStateOf(true)
-    var ks by mutableStateOf(prefs.ks)
+    var zoom by mutableStateOf(prefs.zoom)
+    var gap by mutableStateOf(prefs.gap)
+    var showSize by mutableStateOf(false)
     var sleepMin by mutableStateOf(prefs.sleep)
     var upBtn by mutableStateOf("Cek update")
     var scanning by mutableStateOf(false)
@@ -86,6 +88,7 @@ class DeckVM(app: Application) : AndroidViewModel(app) {
         if (scanning) { scanDone(null); return true }
         if (dlg != null) { dlgDone(null); return true }
         if (showVkeys) { showVkeys = false; return true }
+        if (showSize) { showSize = false; return true }
         if (showProfiles) { showProfiles = false; return true }
         if (showSettings) { showSettings = false; return true }
         if (mode == Mode.DECK && page > 0) { page--; return true }
@@ -116,9 +119,14 @@ class DeckVM(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun changeKs(v: Int) {
-        ks = v
-        prefs.ks = v
+    fun changeZoom(v: Int) {
+        zoom = v.coerceIn(40, 100)
+        prefs.zoom = zoom
+    }
+
+    fun changeGap(v: Int) {
+        gap = v.coerceIn(0, 24)
+        prefs.gap = gap
     }
 
     fun setSleep(m: Int) {
@@ -304,7 +312,9 @@ class DeckVM(app: Application) : AndroidViewModel(app) {
         ws = null
         w?.cancel()
         prefs.reset()
-        ks = prefs.ks
+        zoom = prefs.zoom
+        gap = prefs.gap
+        showSize = false
         sleepMin = prefs.sleep
         deck = null
         obs = null

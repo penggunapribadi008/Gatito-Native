@@ -16,9 +16,14 @@ class Prefs(ctx: Context) {
     var pc: String?
         get() = sp.getString("pc", null)
         set(v) = sp.edit().apply { if (v == null) remove("pc") else putString("pc", v) }.apply()
-    var ks: Int
-        get() = sp.getInt("ks", 96)
-        set(v) = sp.edit().putInt("ks", v).apply()
+    /** Ukuran tombol dalam persen. 100 (maksimal) = grid pas memenuhi layar perangkat ini, jadi HP dan tablet otomatis beda */
+    var zoom: Int
+        get() = sp.getInt("zoom", 100).coerceIn(40, 100)
+        set(v) = sp.edit().putInt("zoom", v.coerceIn(40, 100)).apply()
+    /** Jarak antar tombol dalam dp */
+    var gap: Int
+        get() = sp.getInt("gap", 8).coerceIn(0, 24)
+        set(v) = sp.edit().putInt("gap", v.coerceIn(0, 24)).apply()
     var sleep: Int
         get() = sp.getInt("sleep", 0)
         set(v) = sp.edit().putInt("sleep", v).apply()
