@@ -5,7 +5,7 @@ Versi diambil dari pc/Cargo.toml, ikon dari pc/assets/icons.json (jalankan tools
 """
 import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-repo = sys.argv[1] if len(sys.argv) > 1 else "https://github.com/OWNER/Gatito-Native"
+repo = sys.argv[1] if len(sys.argv) > 1 else "https://github.com/penggunapribadi008/Gatito-Native"
 ver = re.search(r'^version = "(.+)"', open(os.path.join(ROOT, "pc/Cargo.toml"), encoding="utf-8").read(), re.M).group(1)
 icons = json.load(open(os.path.join(ROOT, "pc/assets/icons.json"), encoding="utf-8"))["icons"]
 t = open(os.path.join(ROOT, "tools/site.template.html"), encoding="utf-8").read()

@@ -198,7 +198,7 @@ footer a:hover{color:var(--text)}
 <header><div class="wrap">
   <a class="brand" href="#"><img src="logo.png" alt=""><span>Gatito</span><small>Stream Tool</small></a>
   <nav><a href="#baru">Baru</a><a href="#cara-kerja">Cara Kerja</a><a href="#aksi">Aksi</a><a href="#tampilan">Tampilan</a><a href="#faq">FAQ</a></nav>
-  <a class="btn primary" href="https://github.com/OWNER/Gatito-Native/releases/latest" style="padding:9px 16px;font-size:14px">Download</a>
+  <a class="btn primary" href="#unduh" style="padding:9px 16px;font-size:14px">Download</a>
 </div></header>
 
 <main>
@@ -209,8 +209,8 @@ footer a:hover{color:var(--text)}
     <h1>Ubah HP-mu jadi panel kontrol streaming, <span class="grad">tanpa beli Stream Deck.</span></h1>
     <p class="lead">Mainkan efek suara ke Discord, ganti scene OBS, mulai rekaman, dan pantau durasi LIVE, semua dari satu layar sentuh di tanganmu.</p>
     <div class="ctas">
-      <a class="btn primary" href="https://github.com/OWNER/Gatito-Native/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.902-1.799"/></svg>Download untuk Windows (.exe)</a>
-      <a class="btn sec" href="https://github.com/OWNER/Gatito-Native/releases/latest"><svg viewBox="0 0 24 24" fill="#1fa971"><path d="M17.523 15.341a1 1 0 110-2 1 1 0 010 2m-11.046 0a1 1 0 110-2 1 1 0 010 2m11.4-6.02l2-3.46a.416.416 0 00-.72-.416l-2.02 3.503A12.4 12.4 0 0012 8.09c-1.85 0-3.58.324-5.14.86L4.84 5.447a.416.416 0 00-.72.416l2 3.459C2.69 11.187.34 14.66 0 18.76h24c-.34-4.1-2.69-7.57-6.12-9.44"/></svg>Download APK Android</a>
+      <a class="btn primary" data-dl="exe" href="https://github.com/penggunapribadi008/Gatito-Native/releases"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.902-1.799"/></svg>Download untuk Windows</a>
+      <a class="btn sec" data-dl="apk" href="https://github.com/penggunapribadi008/Gatito-Native/releases"><svg viewBox="0 0 24 24" fill="#1fa971"><path d="M17.523 15.341a1 1 0 110-2 1 1 0 010 2m-11.046 0a1 1 0 110-2 1 1 0 010 2m11.4-6.02l2-3.46a.416.416 0 00-.72-.416l-2.02 3.503A12.4 12.4 0 0012 8.09c-1.85 0-3.58.324-5.14.86L4.84 5.447a.416.416 0 00-.72.416l2 3.459C2.69 11.187.34 14.66 0 18.76h24c-.34-4.1-2.69-7.57-6.12-9.44"/></svg>Download APK Android</a>
     </div>
     <div class="badges">
       <span class="chip" style="--c:var(--blue)"><i></i>Windows 10/11</span><span class="chip" style="--c:var(--green)"><i></i>Android 7+</span>
@@ -361,17 +361,17 @@ footer a:hover{color:var(--text)}
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap"><div class="cta">
+<section id="unduh" style="padding-top:0"><div class="wrap"><div class="cta">
   <img src="logo.png" alt="">
   <h2>Siap ubah HP lamamu jadi Stream Deck?</h2>
   <p class="lead" style="margin:12px auto 0">Hemat jutaan rupiah, mulai streaming dengan panel kontrolmu sendiri. Gratis.</p>
-  <div class="ctas"><a class="btn primary" href="https://github.com/OWNER/Gatito-Native/releases/latest">Download Windows (.exe)</a><a class="btn sec" href="https://github.com/OWNER/Gatito-Native/releases/latest">Download APK Android</a><a class="btn sec" href="https://github.com/OWNER/Gatito-Native">Lihat di GitHub</a></div>
+  <div class="ctas"><a class="btn primary" data-dl="exe" href="https://github.com/penggunapribadi008/Gatito-Native/releases">Download Windows</a><a class="btn sec" data-dl="apk" href="https://github.com/penggunapribadi008/Gatito-Native/releases">Download APK Android</a><a class="btn sec" href="https://github.com/penggunapribadi008/Gatito-Native">Lihat di GitHub</a></div>
 </div></div></section>
 </main>
 
 <footer><div class="wrap">
   <span>Gatito: Stream Tool v3.0.5 · dibuat untuk streamer yang maunya praktis 🐱</span>
-  <div class="fl"><a href="https://github.com/OWNER/Gatito-Native">GitHub</a><a href="https://github.com/OWNER/Gatito-Native/releases">Rilis</a><a href="#faq">FAQ</a></div>
+  <div class="fl"><a href="https://github.com/penggunapribadi008/Gatito-Native">GitHub</a><a href="https://github.com/penggunapribadi008/Gatito-Native/releases">Rilis</a><a href="#faq">FAQ</a></div>
 </div></footer>
 
 <script>
@@ -413,6 +413,29 @@ const eg=$('#ed-grid');KEYS.forEach(([l,c,i,lock],n)=>{const k=keyEl(l,c,i,0);k.
 $('#ed-pv').innerHTML=svg('music')+'<span>Applause</span>';$('#ed-pv').style.setProperty('--s','64px');$('#ed-ik').innerHTML=svg('music');
 // tab
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#t-ed').classList.toggle('hide',b.dataset.t!=='ed');$('#t-ph').classList.toggle('hide',b.dataset.t!=='ph')});
+</script>
+<script>
+// Tombol Download mengambil file terbaru (termasuk pra-rilis) langsung dari GitHub.
+(function(){
+  var repo="https://github.com/penggunapribadi008/Gatito-Native".replace("https://github.com/","");
+  fetch("https://api.github.com/repos/"+repo+"/releases?per_page=20")
+    .then(function(r){return r.json();})
+    .then(function(list){
+      var found={};
+      list.forEach(function(rel){
+        if(rel.draft) return;
+        (rel.assets||[]).forEach(function(a){
+          var n=a.name.toLowerCase();
+          var k=n.endsWith(".exe")?"exe":(n.endsWith(".apk")?"apk":null);
+          if(k && !found[k]) found[k]=a.browser_download_url;
+        });
+      });
+      document.querySelectorAll("[data-dl]").forEach(function(el){
+        var u=found[el.getAttribute("data-dl")];
+        if(u) el.href=u;
+      });
+    }).catch(function(){});
+})();
 </script>
 </body>
 </html>
