@@ -13,6 +13,7 @@ pub enum Cmd {
     Text(String),
     Media(u8),
     Open(String),
+    Http(String),
 }
 
 static TX: Lazy<Mutex<Sender<Cmd>>> = Lazy::new(|| {
@@ -27,6 +28,7 @@ static TX: Lazy<Mutex<Sender<Cmd>>> = Lazy::new(|| {
                     Cmd::Text(t) => kb::type_text(&t),
                     Cmd::Media(v) => kb::media(v),
                     Cmd::Open(t) => crate::util::open_target(&t),
+                    Cmd::Http(u) => crate::util::http_get_bg(u),
                 }
             }
         })
@@ -102,6 +104,17 @@ pub fn run(ctx: &crate::app::Ctx, k: &Key, id: &str) {
                 t = format!("https://{}", t);
             }
             submit(Cmd::Open(t));
+        }
+        "http" if !sv(k, "target").is_empty() => {
+            // GET di latar belakang: tidak membuka browser/tab baru. Hanya http(s).
+            let mut t = sv(k, "target").trim().to_string();
+            if !SCHEME_RX.is_match(&t) {
+                t = format!("https://{}", t);
+            }
+            let l = t.to_ascii_lowercase();
+            if l.starts_with("http://") || l.starts_with("https://") {
+                submit(Cmd::Http(t));
+            }
         }
         "text" if !sv(k, "text").is_empty() => submit(Cmd::Text(sv(k, "text").to_string())),
         "media" => {

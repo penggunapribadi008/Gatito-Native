@@ -83,3 +83,25 @@ pub fn now_ms() -> u128 {
         .map(|d| d.as_millis())
         .unwrap_or(0)
 }
+
+/// Kirim GET request ke URL tanpa membuka browser (setara "GET request in background" di Stream Deck).
+/// Dijalankan di thread sendiri supaya antrean tombol tidak tertahan.
+pub fn http_get_bg(url: String) {
+    let _ = std::thread::Builder::new().name("gatito-http".into()).spawn(move || {
+        let rt = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+            Ok(r) => r,
+            Err(_) => return,
+        };
+        rt.block_on(async {
+            let c = match reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(15))
+                .user_agent(format!("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gatito/{}", VERSION))
+                .build()
+            {
+                Ok(c) => c,
+                Err(_) => return,
+            };
+            let _ = c.get(&url).send().await;
+        });
+    });
+}

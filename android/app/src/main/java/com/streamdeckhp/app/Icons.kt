@@ -78,6 +78,7 @@ object IconData {
         "vkey" to "keyboard",
         "open" to "app",
         "web" to "globe",
+        "http" to "link",
         "text" to "type",
         "sound" to "volume",
         "stopsound" to "stop",

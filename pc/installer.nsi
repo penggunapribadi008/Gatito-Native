@@ -1,4 +1,4 @@
-; Installer Gatito Stream Tool (NSIS). Dipanggil dari CI: makensis /DVERSION=3.0.5 installer.nsi
+; Installer Gatito Stream Tool (NSIS). Dipanggil dari CI: makensis /DVERSION=3.0.6 installer.nsi
 !ifndef VERSION
   !define VERSION "0.0.0"
 !endif

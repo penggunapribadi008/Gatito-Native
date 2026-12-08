@@ -154,6 +154,7 @@ const DEF = {
   vkey: { label: 'Tombol Virtual', color: '#3a8fb7', action: 'vkey', vk: 'F13' },
   open: { label: 'Aplikasi', color: '#8a6d3b', action: 'open', target: '' },
   web: { label: 'Website', color: '#3a8fb7', action: 'web', target: '' },
+  http: { label: 'Request URL', color: '#2f8f83', action: 'http', target: '' },
   text: { label: 'Teks', color: '#7b5bb5', action: 'text', text: '' },
   media: { label: 'Media', color: '#3f8f6b', action: 'media', key: 'playpause' },
   sound: { label: 'Audio', color: '#d6455d', action: 'sound', file: '', vol: '100' },
@@ -167,8 +168,8 @@ function mkDef(id) {
     if (id === 'vkey') { const used = new Set((st.usedVk || []).map((u) => u.vk)); const v = ALLVK.find((x) => !used.has(x)); if (v) d.vk = v; }
   return d;
 }
-const TITLES = { hotkey: 'Hotkey', vkey: 'Tombol virtual', open: 'Buka aplikasi', web: 'Buka website', text: 'Ketik teks', media: 'Multimedia', sound: 'Putar audio', stopsound: 'Hentikan audio', nav: 'Navigasi' };
-const LIB = [['Sistem', [['hotkey', 'Hotkey'], ['vkey', 'Tombol virtual (F dan K)'], ['open', 'Buka aplikasi'], ['web', 'Buka website'], ['text', 'Ketik teks'], ['media', 'Multimedia']]],
+const TITLES = { hotkey: 'Hotkey', vkey: 'Tombol virtual', open: 'Buka aplikasi', web: 'Buka website', http: 'Request URL (latar belakang)', text: 'Ketik teks', media: 'Multimedia', sound: 'Putar audio', stopsound: 'Hentikan audio', nav: 'Navigasi' };
+const LIB = [['Sistem', [['hotkey', 'Hotkey'], ['vkey', 'Tombol virtual (F dan K)'], ['open', 'Buka aplikasi'], ['web', 'Buka website'], ['http', 'Request URL (latar belakang)'], ['text', 'Ketik teks'], ['media', 'Multimedia']]],
   ['Soundboard', [['sound', 'Putar audio'], ['stopsound', 'Hentikan audio']]],
   ['Navigasi', [['next', 'Halaman berikutnya'], ['prev', 'Halaman sebelumnya']]]];
 $('lib').innerHTML = LIB.map(([g, items]) => `<div class="g">${g}</div>` + items.map(([id, n]) => `<div class="it" draggable="true" data-id="${id}">${n}</div>`).join('')).join('');
@@ -233,6 +234,7 @@ function drawPanel() {
   if (k.action === 'hotkey') x = f('keys', 'Kombinasi tombol (klik lalu tekan)', k.keys, 'id="hk"');
   else if (k.action === 'vkey') x = `<label>Tombol virtual<input id="vkin" readonly value="${esc(k.vk)}" style="width:130px;cursor:pointer"></label>`;
   else if (k.action === 'web') x = f('target', 'Alamat website', k.target, 'style="width:260px" placeholder="contoh: youtube.com"');
+  else if (k.action === 'http') x = f('target', 'Alamat URL (GET di latar belakang)', k.target, 'style="width:260px" placeholder="contoh: https://..."');
   else if (k.action === 'open') x = `<label>Aplikasi (ketik untuk mencari)<input id="app" autocomplete="off" value="${esc(k.appName || k.target)}" style="width:260px" placeholder="None"></label>`;
   else if (k.action === 'text') x = f('text', 'Teks yang diketik', k.text);
   else if (k.action === 'media') x = sl('key', 'Aksi', k.key, [['playpause', 'Play / Pause'], ['next', 'Lagu berikutnya'], ['prev', 'Lagu sebelumnya'], ['volup', 'Volume +'], ['voldown', 'Volume -'], ['mute', 'Mute']]);

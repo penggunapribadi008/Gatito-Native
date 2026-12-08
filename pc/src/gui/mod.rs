@@ -261,6 +261,7 @@ impl App {
             "vkey" => json!({ "label": "Tombol Virtual", "color": "#3a8fb7", "action": "vkey", "vk": "F13" }),
             "open" => json!({ "label": "Aplikasi", "color": "#8a6d3b", "action": "open", "target": "" }),
             "web" => json!({ "label": "Website", "color": "#3a8fb7", "action": "web", "target": "" }),
+            "http" => json!({ "label": "Request URL", "color": "#2f8f83", "action": "http", "target": "" }),
             "text" => json!({ "label": "Teks", "color": "#7b5bb5", "action": "text", "text": "" }),
             "media" => json!({ "label": "Media", "color": "#3f8f6b", "action": "media", "key": "playpause" }),
             "sound" => json!({ "label": "Audio", "color": "#d6455d", "action": "sound", "file": "", "vol": "100" }),
@@ -620,6 +621,7 @@ impl App {
             "vkey" => "Tombol virtual",
             "open" => "Buka aplikasi",
             "web" => "Buka website",
+            "http" => "Request URL (latar belakang)",
             "text" => "Ketik teks",
             "media" => "Multimedia",
             "sound" => "Putar audio",
@@ -838,6 +840,13 @@ impl App {
                 "web" => {
                     labeled(ui, "Alamat website", |ui| {
                         if field_text(ui, salt, k, "target", 260.0, "contoh: youtube.com") {
+                            *changed = true;
+                        }
+                    });
+                }
+                "http" => {
+                    labeled(ui, "Alamat URL (GET di latar belakang)", |ui| {
+                        if field_text(ui, salt, k, "target", 260.0, "contoh: https://...") {
                             *changed = true;
                         }
                     });
@@ -1105,10 +1114,10 @@ impl App {
 
     // ---------------------------------------------------------------- daftar aksi di kanan
     fn draw_side(&mut self, ui: &mut Ui) {
-        let groups: [(&str, [(&str, &str); 6]); 3] = [
-            ("Sistem", [("hotkey", "Hotkey"), ("vkey", "Tombol virtual (F dan K)"), ("open", "Buka aplikasi"), ("web", "Buka website"), ("text", "Ketik teks"), ("media", "Multimedia")]),
-            ("Soundboard", [("sound", "Putar audio"), ("stopsound", "Hentikan audio"), ("", ""), ("", ""), ("", ""), ("", "")]),
-            ("Navigasi", [("next", "Halaman berikutnya"), ("prev", "Halaman sebelumnya"), ("", ""), ("", ""), ("", ""), ("", "")]),
+        let groups: [(&str, [(&str, &str); 7]); 3] = [
+            ("Sistem", [("hotkey", "Hotkey"), ("vkey", "Tombol virtual (F dan K)"), ("open", "Buka aplikasi"), ("web", "Buka website"), ("http", "Request URL (latar belakang)"), ("text", "Ketik teks"), ("media", "Multimedia")]),
+            ("Soundboard", [("sound", "Putar audio"), ("stopsound", "Hentikan audio"), ("", ""), ("", ""), ("", ""), ("", ""), ("", "")]),
+            ("Navigasi", [("next", "Halaman berikutnya"), ("prev", "Halaman sebelumnya"), ("", ""), ("", ""), ("", ""), ("", ""), ("", "")]),
         ];
         ui.spacing_mut().item_spacing.y = 0.0;
         for (g, items) in groups.iter() {
