@@ -53,11 +53,27 @@ pub fn no_window(cmd: &mut std::process::Command) -> &mut std::process::Command 
     cmd
 }
 
-/// Buka berkas, aplikasi, atau alamat web dengan program bawaan Windows
+/// Buka berkas, aplikasi, atau alamat web dengan program bawaan Windows.
+/// Memakai ShellExecuteW (bukan explorer.exe) supaya URL selalu dibuka di browser bawaan,
+/// bukan malah membuka folder Explorer.
+#[cfg(windows)]
 pub fn open_target(t: &str) {
-    let mut c = std::process::Command::new(if cfg!(windows) { "explorer.exe" } else { "xdg-open" });
-    c.arg(t);
-    no_window(&mut c);
+    use windows::core::{w, HSTRING};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let t = t.trim().trim_matches('"');
+    if t.is_empty() {
+        return;
+    }
+    unsafe {
+        let _ = ShellExecuteW(HWND::default(), w!("open"), &HSTRING::from(t), None, None, SW_SHOWNORMAL);
+    }
+}
+#[cfg(not(windows))]
+pub fn open_target(t: &str) {
+    let mut c = std::process::Command::new("xdg-open");
+    c.arg(t.trim());
     let _ = c.spawn();
 }
 
